@@ -1,80 +1,63 @@
 '''
-1844C This problem looks like a simple DP problem, I am not sure, let me see, 
-First I will remove all negative numbers and then in the remaning positive elements array i will try to do a dp here.
+LIS with both form 1 and form 2
 '''
 
-# non-weighted graphs
-from collections import defaultdict, deque
-import math
-import heapq as hq
 
-from sys import setrecursionlimit
-setrecursionlimit(10**6)
+def lengthOfLIS_form1_raw(nums):
+    n = len(nums)
+    dp = [[-1]*n for _ in range(n)]
 
-def print_adv(text, func, *args, **kwargs):
-    print(text, end = ' ')
-    result = func(*args, **kwargs)
-    print(result)
+    def solve(curr, prev_idx):
+        # Base case: reached the end of the array
+        if curr == n:
+            return 0
 
-def ainp():
-    return list(map(int, input().split()))
+        if dp[curr][prev_idx] != -1:
+            return dp[curr][prev_idx]
 
-def iinp():
-    return int(input())
+        # Choice 1: Skip the current element
+        not_take = solve(curr + 1, prev_idx)
 
+        # Choice 2: Take the current element (if strictly increasing)
+        take = 0
+        if prev_idx == -1 or nums[curr] > nums[prev_idx]:
+            take = 1 + solve(curr + 1, curr)
 
+        dp[curr][prev_idx] = max(take, not_take)
 
-def build_graph_non_weighted(n, edges, is_directed = False, need_degree = False, zero_to_n = False):
-    g = defaultdict(list)
-    degree = None
-    in_degree = None
-    out_degree = None
+        return dp[curr][prev_idx]
 
-    if not is_directed:
-        if need_degree:
-            if zero_to_n:
-                degree = [0] * n
-            else:
-                degree = [0] * (n + 1)
-            for u, v in edges:
-                g[u].append(v)
-                degree[u] += 1
-                g[v].append(u)
-                degree[v] += 1
-        else:
-            for u, v in edges:
-                g[u].append(v)
-                g[v].append(u)
-    
-            
-    
-    else:
-        if need_degree:
-            if zero_to_n:
-                in_degree = [0] * n
-                out_degree = [0] * n
-            
-            else:
-                in_degree = [0] * (n + 1)
-                out_degree = [0] * (n + 1)
-            
-            for u, v in edges:
-                g[u].append(v)
-                in_degree[v] += 1
-                out_degree[u] += 1
-        else:
-            for u, v in edges:
-                g[u].append(v)
-    return (g, degree, in_degree, out_degree)
+    solve(0, -1)
+    for row in dp:
+        print(row)
+    return max(dp[0])
 
 
-def solve(n, arr):
-    pass
+def lengthOfLIS_form2_memo(nums):
+    n = len(nums)
+    dp = [-1] * n
 
-def main():
-    t = iinp()
-    for _ in range(t):
-        n = iinp()
-        arr = ainp()
-        print_adv("The answer is ", solve, n, arr)
-main()
+    def solve(curr):
+        if dp[curr] != -1:
+            return dp[curr]
+
+        max_len = 1
+        for prev in range(curr):
+            if nums[prev] < nums[curr]:
+                max_len = max(max_len, 1 + solve(prev))
+
+        dp[curr] = max_len
+        return dp[curr]
+
+    ans = float("-inf")
+    for i in range(n):
+        ans = max(ans, solve(i))
+    print(dp)
+    return ans
+
+
+arr2 = [1, 3, 5, 4, 7]
+arr3 = [1, 2, 3, 4, 2, 2, 2]
+
+print(lengthOfLIS_form2_memo(arr2))
+print(lengthOfLIS_form2_memo(arr3))
